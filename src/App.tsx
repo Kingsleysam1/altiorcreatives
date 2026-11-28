@@ -361,36 +361,42 @@ const HeroVideo = () => {
 };
 
 /**
- * Code-generated hero backdrop: drifting gold light fields, a faint
- * engineering grid and film grain. Light is weighted to the upper right so
- * the lower left stays black for the wordmark.
+ * Hero backdrop: the photographic plate with motion of its own — a slow
+ * drift so it lives without a cursor, plus mouse parallax — under warm
+ * light fields, grain and a vignette that keeps the wordmark zone dark.
  */
 const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
   <div className="absolute inset-0 z-0 overflow-hidden bg-brand-black" aria-hidden="true">
     <motion.div
+      style={{ x: mx * -1.5, y: my * -1.5 }}
+      animate={{ scale: [1.1, 1.18, 1.1] }}
+      transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute inset-0"
+    >
+      <img
+        src="/assets/hero-bg.jpg"
+        alt=""
+        className="w-full h-full object-cover brightness-[0.32] contrast-[1.2]"
+        referrerPolicy="no-referrer"
+      />
+    </motion.div>
+
+    <motion.div
       style={{ x: mx * 2.5, y: my * 2.5 }}
-      animate={{ opacity: [0.55, 0.8, 0.55], scale: [1, 1.12, 1] }}
+      animate={{ opacity: [0.3, 0.5, 0.3], scale: [1, 1.12, 1] }}
       transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-      className="absolute -top-[30%] -right-[15%] w-[75%] h-[95%] rounded-full bg-brand-gold/45 blur-[140px]"
+      className="absolute -top-[30%] -right-[15%] w-[75%] h-[95%] rounded-full bg-brand-gold/30 blur-[150px]"
     />
     <motion.div
       style={{ x: mx * -3.5, y: my * -2 }}
-      animate={{ opacity: [0.35, 0.6, 0.35], scale: [1.1, 1, 1.1] }}
-      transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-      className="absolute top-[5%] right-[18%] w-[45%] h-[55%] rounded-full bg-amber-400/35 blur-[120px]"
-    />
-    <motion.div
-      style={{ x: mx * 1.5, y: my * -1.5 }}
-      animate={{ opacity: [0.18, 0.32, 0.18] }}
+      animate={{ opacity: [0.14, 0.28, 0.14], scale: [1.1, 1, 1.1] }}
       transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
-      className="absolute -bottom-[25%] -left-[10%] w-[55%] h-[60%] rounded-full bg-white/[0.09] blur-[160px]"
+      className="absolute -bottom-[25%] -left-[10%] w-[55%] h-[60%] rounded-full bg-white/[0.07] blur-[160px]"
     />
 
-    <HeroVideo />
-
-    {/* engineering grid */}
+    {/* engineering grid, barely there over the photograph */}
     <div
-      className="absolute inset-0 opacity-[0.09]"
+      className="absolute inset-0 opacity-[0.05]"
       style={{
         backgroundImage:
           "linear-gradient(to right, #D4AF37 1px, transparent 1px), linear-gradient(to bottom, #D4AF37 1px, transparent 1px)",
@@ -399,7 +405,7 @@ const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
     />
 
     {/* film grain */}
-    <svg className="absolute inset-0 w-full h-full opacity-[0.22] mix-blend-overlay">
+    <svg className="absolute inset-0 w-full h-full opacity-[0.18] mix-blend-overlay">
       <filter id="heroGrain">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
         <feColorMatrix type="saturate" values="0" />
@@ -407,9 +413,9 @@ const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
       <rect width="100%" height="100%" filter="url(#heroGrain)" />
     </svg>
 
-    {/* keep the wordmark zone black */}
-    <div className="absolute inset-0 bg-[radial-gradient(115%_85%_at_78%_12%,transparent_0%,rgba(8,8,8,0.25)_45%,rgba(8,8,8,0.82)_100%)]" />
-    <div className="absolute inset-0 bg-gradient-to-tr from-brand-black via-brand-black/25 to-transparent" />
+    {/* keep the wordmark zone readable */}
+    <div className="absolute inset-0 bg-[radial-gradient(115%_85%_at_72%_18%,transparent_0%,rgba(8,8,8,0.35)_45%,rgba(8,8,8,0.88)_100%)]" />
+    <div className="absolute inset-0 bg-gradient-to-tr from-brand-black via-brand-black/35 to-transparent" />
   </div>
 );
 
