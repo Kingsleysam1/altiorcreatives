@@ -259,7 +259,7 @@ const SectionLabel = ({ number, label }: { number?: string; label: string }) => 
     )}
     <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-white/70 shrink-0">{label}</span>
     <div className="h-[1px] flex-1 bg-white/10" />
-    <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/30 shrink-0">@altiorcreatives</span>
+    <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.25em] text-white/30 shrink-0">@altiorcreatives</span>
   </div>
 );
 
@@ -299,6 +299,41 @@ const ScrollReveal = ({ text, className = "" }: { text: string; className?: stri
 };
 
 /** A labelled record row: mono label over (or beside) its value, divider above. */
+const TikTokIcon = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 1 1 .77-5.06v-3.1a5.66 5.66 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48Z" />
+  </svg>
+);
+
+const SOCIALS = [
+  { name: "Instagram", href: "https://www.instagram.com/altiorcreatives", icon: "instagram" as const },
+  { name: "TikTok", href: "https://www.tiktok.com/@altiorcreatives", icon: "tiktok" as const },
+];
+
+/** The house line, running edge to edge between sections. */
+const CreedBand = () => {
+  const words = ["Excellence", "Execution", "Elevation"];
+  const run = [...words, ...words, ...words, ...words];
+  return (
+    <section className="relative border-y border-white/10 bg-brand-black overflow-hidden py-7 md:py-9" aria-label="Excellence. Execution. Elevation.">
+      <motion.div
+        className="flex items-center gap-8 md:gap-12 whitespace-nowrap will-change-transform"
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 34, repeat: Infinity, ease: "linear" }}
+      >
+        {[...run, ...run].map((word, i) => (
+          <span key={i} className="flex items-center gap-8 md:gap-12 shrink-0">
+            <span className="font-display font-black uppercase tracking-tight text-2xl md:text-4xl text-white/90">
+              {word}<span className="text-brand-gold">.</span>
+            </span>
+            <span className="text-brand-gold/40 text-xs">+</span>
+          </span>
+        ))}
+      </motion.div>
+    </section>
+  );
+};
+
 const SpecRow = ({ label, value, inline = false }: { label: string; value: string; inline?: boolean }) => (
   <div className={`border-t border-white/10 py-3 ${inline ? "flex items-baseline justify-between gap-6" : "flex flex-col gap-1.5"}`}>
     <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-white/35 shrink-0">{label}</span>
@@ -306,57 +341,6 @@ const SpecRow = ({ label, value, inline = false }: { label: string; value: strin
   </div>
 );
 
-/**
- * Optional hero video layer. The generated backdrop paints instantly
- * underneath; this fades in only once the clip can actually play, and is
- * skipped entirely on small screens and for reduced-motion users so mobile
- * data is never spent on it.
- */
-const HeroVideo = () => {
-  const [allowed, setAllowed] = useState(false);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const wide = window.matchMedia("(min-width: 768px)");
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const evaluate = () => setAllowed(wide.matches && !calm.matches);
-    evaluate();
-    wide.addEventListener("change", evaluate);
-    calm.addEventListener("change", evaluate);
-    return () => {
-      wide.removeEventListener("change", evaluate);
-      calm.removeEventListener("change", evaluate);
-    };
-  }, []);
-
-  if (!allowed) return null;
-
-  return (
-    <motion.video
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      onCanPlay={() => setReady(true)}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: ready ? 0.55 : 0 }}
-      transition={{ duration: 1.2, ease: "easeOut" }}
-      className="absolute inset-0 w-full h-full object-cover"
-      aria-hidden="true"
-    >
-      <source src="/assets/hero.webm" type="video/webm" />
-      <source src="/assets/hero.mp4" type="video/mp4" />
-    </motion.video>
-  );
-};
-
-/**
- * Hero backdrop: the photographic plate with motion of its own — a slow
- * drift so it lives without a cursor, plus mouse parallax — under warm
- * light fields, grain and a vignette that keeps the wordmark zone dark.
- */
 const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
   <div className="absolute inset-0 z-0 overflow-hidden bg-brand-black" aria-hidden="true">
     <motion.div
@@ -368,6 +352,8 @@ const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
       <img
         src="/assets/hero-bg.jpg"
         alt=""
+        fetchPriority="high"
+        decoding="async"
         className="w-full h-full object-cover brightness-[0.32] contrast-[1.2]"
         referrerPolicy="no-referrer"
       />
@@ -414,7 +400,7 @@ const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
 const SectionHeader = ({ title, subtitle, number }: { title: string, subtitle?: string, number?: string }) => (
   <div className="mb-20">
     <SectionLabel number={number} label={subtitle || ""} />
-    <h2 className="text-5xl md:text-7xl font-display font-bold leading-tight uppercase tracking-tight">
+    <h2 className="text-[clamp(1.85rem,8.6vw,3rem)] md:text-7xl font-display font-bold leading-[1.05] md:leading-tight uppercase tracking-tight break-words">
       {title}
     </h2>
   </div>
@@ -428,12 +414,14 @@ const StickyFooterNav = ({ isVisible }: { isVisible: boolean }) => (
         animate={{ y: 0, opacity: 1, x: '-50%' }}
         exit={{ y: 100, opacity: 0, x: '-50%' }}
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        className="fixed bottom-6 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-2xl"
+        className="fixed bottom-6 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-2xl hidden md:block"
       >
         <div className="bg-brand-black/80 backdrop-blur-xl border border-white/10 rounded-2xl md:rounded-full px-4 py-3 flex items-center justify-between shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
           <div className="hidden sm:flex items-center gap-3 pl-4">
             <div className="w-2 h-2 bg-brand-gold rounded-full animate-pulse" />
-            <img src="/assets/logo.png" alt="Altior Creatives" className="h-5 w-auto rounded-sm" />
+            <img
+                    loading="lazy"
+                    decoding="async" src="/assets/logo.png" alt="Altior Creatives" className="h-5 w-auto rounded-sm" />
           </div>
 
           <div className="flex gap-4 md:gap-8 items-center md:px-8 md:border-x border-white/10 px-2">
@@ -548,6 +536,8 @@ const TestimonialSlider = ({ testimonials }: { testimonials: typeof TESTIMONIALS
               <div className="relative aspect-square hidden lg:block">
                 <div className="absolute inset-0 border border-brand-gold/20 translate-x-4 -translate-y-4" />
                 <img
+                    loading="lazy"
+                    decoding="async"
                   src={testimonials[current].image}
                   alt={testimonials[current].name}
                   className="w-full h-full object-cover grayscale brightness-75"
@@ -588,8 +578,13 @@ const TestimonialSlider = ({ testimonials }: { testimonials: typeof TESTIMONIALS
                 setCurrent(i);
                 analytics.trackEvent('testimonial_dot_click', { index: i });
               }}
-              className={`h-1 transition-all duration-500 rounded-full ${i === current ? 'w-12 bg-brand-gold' : 'w-4 bg-white/10 hover:bg-white/30'}`}
-            />
+              className="py-4 px-1 -my-4 flex items-center"
+              aria-label={`Go to testimonial ${i + 1}`}
+            >
+              <span
+                className={`block h-1 transition-all duration-500 rounded-full ${i === current ? 'w-12 bg-brand-gold' : 'w-4 bg-white/10 hover:bg-white/30'}`}
+              />
+            </button>
           ))}
         </div>
       </div>
@@ -704,7 +699,9 @@ export default function App() {
           animate={{ opacity: 1, x: 0 }}
           className="pointer-events-auto"
         >
-          <img src="/assets/logo.png" alt="Altior Creatives" className="h-10 md:h-12 w-auto" />
+          <img
+                    loading="lazy"
+                    decoding="async" src="/assets/logo.png" alt="Altior Creatives" className="h-10 md:h-12 w-auto" />
         </motion.div>
 
         <div className="hidden md:flex gap-12 pointer-events-auto items-center">
@@ -823,7 +820,7 @@ export default function App() {
               <motion.button
                 whileHover={{ x: 4 }}
                 onClick={() => analytics.trackEvent('hero_cta_click', { button: 'watch_reel' })}
-                className="flex items-center gap-3 text-white/50 hover:text-brand-gold font-mono text-[10px] uppercase tracking-[0.2em] transition-colors"
+                className="flex items-center gap-3 text-white/50 hover:text-brand-gold font-mono text-[10px] uppercase tracking-[0.2em] transition-colors min-h-[44px]"
               >
                 Watch Reel <Video size={14} />
               </motion.button>
@@ -870,8 +867,8 @@ export default function App() {
             className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.3em] text-white/25 mt-8 pt-5 border-t border-white/10"
           >
             <span>&copy;2026</span>
-            <span className="hidden sm:block">Abuja &middot; Nigeria</span>
-            <span>Scroll</span>
+            <span className="text-brand-gold/70">Excellence &middot; Execution &middot; Elevation</span>
+            <span className="hidden sm:block">Scroll</span>
           </motion.div>
           </div>
         </div>
@@ -922,6 +919,8 @@ export default function App() {
             >
               <div className="absolute -inset-4 border border-brand-gold/20 -z-10 translate-x-4 translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0 transition-transform duration-700" />
               <img
+                    loading="lazy"
+                    decoding="async"
                 src="/assets/team.jpg" // Professional creative team
                 className="w-full h-full object-cover brightness-75 grayscale hover:grayscale-0 transition-all duration-700"
                 alt="Altior Studio"
@@ -938,6 +937,8 @@ export default function App() {
       </section>
 
       {/* Talents Section */}
+      <CreedBand />
+
       <section id="talents" className="py-32 px-6 md:px-12 relative overflow-hidden bg-brand-black">
         <Crosshairs />
         <div className="container mx-auto">
@@ -954,7 +955,7 @@ export default function App() {
             />
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12">
+          <div className="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-6 px-6 pb-2 md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:snap-none md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-10 lg:gap-12">
             {TALENTS.map((talent, idx) => (
               <motion.div
                 key={talent.name}
@@ -966,7 +967,7 @@ export default function App() {
                   delay: idx * 0.1,
                   ease: [0.215, 0.61, 0.355, 1]
                 }}
-                className="flex flex-col gap-8 group cursor-pointer"
+                className="flex flex-col gap-8 group cursor-pointer w-[82vw] shrink-0 snap-start md:w-auto md:shrink"
                 onClick={() => {
                   const newState = expandedTalent === idx ? null : idx;
                   setExpandedTalent(newState);
@@ -980,6 +981,8 @@ export default function App() {
 
                 <div className="relative aspect-[3/4] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl">
                   <motion.img
+                    loading="lazy"
+                    decoding="async"
                     initial={{ scale: 1.2 }}
                     whileInView={{ scale: 1 }}
                     transition={{ duration: 1.5, ease: "easeOut" }}
@@ -1045,13 +1048,13 @@ export default function App() {
                         e.stopPropagation();
                         analytics.trackEvent('talent_portfolio_click', { talent: talent.name });
                       }}
-                      className="flex items-center gap-4 text-brand-gold text-[10px] uppercase tracking-widest font-black"
+                      className="flex items-center gap-4 text-brand-gold text-[10px] uppercase tracking-widest font-black min-h-[44px]"
                     >
                       View Full Portfolio <ArrowRight size={14} />
                     </motion.button>
 
                     {talent.careerDetails && (
-                      <div className="flex items-center gap-2 text-white/30 text-[10px] uppercase tracking-widest font-bold">
+                      <div className="flex items-center gap-2 text-white/30 text-[10px] uppercase tracking-widest font-bold min-h-[44px]">
                         {expandedTalent === idx ? (
                           <>Collapse <ChevronUp size={14} /></>
                         ) : (
@@ -1088,6 +1091,8 @@ export default function App() {
               >
                 <div className="h-64 overflow-hidden relative">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={service.image}
                     alt={service.title}
                     className="w-full h-full object-cover brightness-50 group-hover:scale-110 transition-transform duration-700"
@@ -1184,7 +1189,7 @@ export default function App() {
             title="The Visionaries."
           />
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+          <div className="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-6 px-6 pb-2 md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:snap-none md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-8 lg:gap-10">
             {LEADERSHIP.map((leader, idx) => (
               <motion.div
                 key={leader.name}
@@ -1192,10 +1197,12 @@ export default function App() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.2 }}
-                className="group p-8 border border-white/5 bg-brand-black/40 backdrop-blur-sm hover:border-brand-gold/30 transition-all duration-500"
+                className="group p-8 border border-white/5 bg-brand-black/40 backdrop-blur-sm hover:border-brand-gold/30 transition-all duration-500 w-[78vw] shrink-0 snap-start md:w-auto md:shrink"
               >
                 <div className="aspect-square mb-8 overflow-hidden bg-brand-gray">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={leader.image}
                     alt={leader.name}
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700"
@@ -1279,7 +1286,7 @@ export default function App() {
             />
             <motion.button
               whileHover={{ x: 10 }}
-              className="flex items-center gap-4 text-brand-gold text-[10px] uppercase tracking-widest font-black mb-20 md:mb-0"
+              className="flex items-center gap-4 text-brand-gold text-[10px] uppercase tracking-widest font-black mb-20 md:mb-0 min-h-[44px]"
             >
               View All Insights <ChevronRight size={14} />
             </motion.button>
@@ -1299,6 +1306,8 @@ export default function App() {
                 <div className="relative aspect-[16/10] overflow-hidden mb-8">
                   <div className="absolute inset-0 bg-brand-gold/20 scale-105 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10" />
                   <motion.img
+                    loading="lazy"
+                    decoding="async"
                     src={post.image}
                     alt={post.title}
                     className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-110"
@@ -1364,6 +1373,8 @@ export default function App() {
 
               <div className="aspect-[21/9] w-full overflow-hidden">
                 <img
+                    loading="lazy"
+                    decoding="async"
                   src={selectedPost.image}
                   alt={selectedPost.title}
                   className="w-full h-full object-cover brightness-75"
@@ -1402,7 +1413,9 @@ export default function App() {
                       <div className="flex gap-6 items-center">
                         <span className="text-[8px] uppercase tracking-widest text-white/20 font-bold">Share on:</span>
                         <motion.a
-                          href="#"
+                          href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(selectedPost.title)}&url=${encodeURIComponent(`https://altiorcreatives.com/#${selectedPost.id}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           whileHover={{ scale: 1.2, color: '#D4AF37' }}
                           className="text-white/40 transition-colors"
                           aria-label="Share on X (Twitter)"
@@ -1410,7 +1423,9 @@ export default function App() {
                           <Twitter size={14} />
                         </motion.a>
                         <motion.a
-                          href="#"
+                          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://altiorcreatives.com/#${selectedPost.id}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           whileHover={{ scale: 1.2, color: '#D4AF37' }}
                           className="text-white/40 transition-colors"
                           aria-label="Share on LinkedIn"
@@ -1443,18 +1458,28 @@ export default function App() {
                     key={entry.address}
                     href={`mailto:${entry.address}`}
                     onClick={() => analytics.trackEvent('contact_email_click', { address: entry.address })}
-                    className="group flex items-baseline justify-between gap-6 border-t border-white/10 py-3.5 hover:border-brand-gold/40 transition-colors"
+                    className="group flex flex-col justify-center sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6 border-t border-white/10 py-4 min-h-[56px] hover:border-brand-gold/40 transition-colors"
                   >
                     <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-white/35 shrink-0">{entry.label}</span>
-                    <span className="font-mono text-[11px] text-white/80 group-hover:text-brand-gold transition-colors text-right">{entry.address}</span>
+                    <span className="font-mono text-[11px] text-white/80 group-hover:text-brand-gold transition-colors sm:text-right break-all">{entry.address}</span>
                   </a>
                 ))}
               </div>
 
               <div className="flex gap-8 items-center">
-                <a href="#" className="p-4 rounded-full border border-white/10 hover:border-brand-gold hover:text-brand-gold transition-all"><Instagram size={20} /></a>
-                <a href="#" className="p-4 rounded-full border border-white/10 hover:border-brand-gold hover:text-brand-gold transition-all"><Linkedin size={20} /></a>
-                <a href="#" className="p-4 rounded-full border border-white/10 hover:border-brand-gold hover:text-brand-gold transition-all"><Twitter size={20} /></a>
+                {SOCIALS.map((social) => (
+                  <a
+                    key={social.name}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Altior Creatives on ${social.name}`}
+                    onClick={() => analytics.trackEvent('social_click', { network: social.name })}
+                    className="p-4 rounded-full border border-white/10 hover:border-brand-gold hover:text-brand-gold transition-all"
+                  >
+                    {social.icon === "instagram" ? <Instagram size={20} /> : <TikTokIcon size={20} />}
+                  </a>
+                ))}
               </div>
             </div>
 
@@ -1496,7 +1521,7 @@ export default function App() {
                       value={formData.name}
                       onChange={handleFormChange}
                       placeholder="Your full name"
-                      className="w-full bg-transparent border-b border-white/20 focus:border-brand-gold outline-none py-2 transition-colors placeholder:text-white/20 text-sm"
+                      className="w-full bg-transparent border-b border-white/20 focus:border-brand-gold outline-none py-3 transition-colors placeholder:text-white/20 text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1509,7 +1534,7 @@ export default function App() {
                       value={formData.email}
                       onChange={handleFormChange}
                       placeholder="your@email.com"
-                      className="w-full bg-transparent border-b border-white/20 focus:border-brand-gold outline-none py-2 transition-colors placeholder:text-white/20 text-sm"
+                      className="w-full bg-transparent border-b border-white/20 focus:border-brand-gold outline-none py-3 transition-colors placeholder:text-white/20 text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1537,7 +1562,7 @@ export default function App() {
                       value={formData.message}
                       onChange={handleFormChange}
                       placeholder="Tell us about your project or inquiry..."
-                      className="w-full bg-transparent border-b border-white/20 focus:border-brand-gold outline-none py-2 transition-colors placeholder:text-white/20 text-sm resize-none"
+                      className="w-full bg-transparent border-b border-white/20 focus:border-brand-gold outline-none py-3 transition-colors placeholder:text-white/20 text-base sm:text-sm resize-none"
                     />
                   </div>
 
@@ -1561,13 +1586,14 @@ export default function App() {
           </div>
 
           <div className="flex flex-col md:flex-row justify-between items-center gap-8 border-t border-white/5 pt-12">
-            <img src="/assets/logo.png" alt="Altior Creatives" className="h-12 md:h-16 w-auto" />
+            <img
+                    loading="lazy"
+                    decoding="async" src="/assets/logo.png" alt="Altior Creatives" className="h-12 md:h-16 w-auto" />
             <div className="text-[10px] uppercase tracking-[0.3em] text-white/30 text-center md:text-left">
               © 2026 Altior Creatives & Entertainment. Built for Nigeria. Driven Globally.
             </div>
             <div className="flex gap-8 text-[10px] uppercase tracking-[0.2em] font-bold text-white/40">
-              <a href="#" className="hover:text-white transition-colors">Privacy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms</a>
+              <a href="mailto:info@altiorcreatives.com" className="hover:text-white transition-colors min-h-[44px] flex items-center">Contact</a>
             </div>
           </div>
         </div>
