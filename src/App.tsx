@@ -156,6 +156,12 @@ const LEADERSHIP = [
     role: "Head of Operations",
     bio: "Ensures seamless execution across complex productions and talent placements. Blessing manages the heartbeat of Altior's daily rhythm with precision.",
     image: "/assets/coo.jpg"
+  },
+  {
+    name: "Praise Chioma Ossai",
+    role: "Media Operations Lead",
+    bio: "Leads media operations across Altior's productions and campaigns.",
+    image: "/assets/praise.jpg"
   }
 ];
 
@@ -1121,7 +1127,7 @@ export default function App() {
             title="The Visionaries."
           />
 
-          <div className="grid md:grid-cols-3 gap-12">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
             {LEADERSHIP.map((leader, idx) => (
               <motion.div
                 key={leader.name}
