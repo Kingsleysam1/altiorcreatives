@@ -4,6 +4,7 @@
  */
 
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValueEvent } from 'motion/react';
+import type { MotionValue } from 'motion/react';
 import {
   ArrowRight,
   Users,
@@ -20,7 +21,6 @@ import {
   Menu,
   X,
   Calendar,
-  Clock,
   ChevronRight,
   ChevronDown,
   ChevronUp,
@@ -119,7 +119,16 @@ const VALUES = [
   { rank: '05', title: 'Impact', desc: 'Meaningful and lasting impressions through our work.', icon: <Target /> }
 ];
 
-const TALENTS = [
+type Talent = {
+  name: string;
+  role: string;
+  bio: string;
+  extra: string;
+  careerDetails?: string;
+  image: string;
+};
+
+const TALENTS: Talent[] = [
   {
     name: "Stephnora Boniface",
     role: "Seasoned Actress & Creative Leader",
@@ -135,12 +144,34 @@ const TALENTS = [
     extra: "With a natural ability to adapt across roles, she continues to stand out as a bold and authentic voice in contemporary storytelling.",
     careerDetails: "Charisma's stage presence has captivated audiences across international film festivals. She is a dedicated advocate for Afro-centric narratives and has collaborated with global fashion houses to bridge the gap between cinema and high-fashion aesthetics. Her training in traditional African dance and contemporary theatre allows her to bring a unique physical language to her cinematic performances.",
     image: "/assets/char.jpg"
+  },
+  {
+    name: "Victor Pius",
+    role: "Vibrant & Versatile Young Actor",
+    bio: "A vibrant and versatile young actor with the presence, intelligence and adaptability to inhabit a wide range of characters. He brings a natural youthful energy to the screen, while possessing the emotional depth and discipline to take on more layered roles.",
+    extra: "Beyond performance, he brings an intelligent and adventurous approach to his craft, willing to explore different genres, character types and creative worlds. His combination of presence, energy and versatility makes him suited not only for film and television, but also for commercial campaigns and brand work seeking a youthful, memorable face.",
+    image: "/assets/victor.jpg"
+  },
+  {
+    name: "Adriyell",
+    role: "Music Producer & Hip-Hop Artist",
+    bio: "An independent music producer and hip-hop artist exploring the intersection of Western hip-hop influences and contemporary Nigerian musical identity.",
+    extra: "He is also an exciting music composer for film and television.",
+    careerDetails: "Describing his sound as \u201cAjebo Hip-Hop,\u201d he brings a distinct perspective to the genre, blending global hip-hop sensibilities with a Nigerian approach to sound, expression and culture. As both a producer and recording artist, he approaches music from the creative process behind the sound to the finished work itself.",
+    image: "/assets/adriyell.jpg"
+  },
+  {
+    name: "Manmak Napdam",
+    role: "Emerging Versatile Actress",
+    bio: "Manmak is an emerging versatile actress with a strong affinity for indigenous storytelling and narratives rooted in African culture and lived experiences. She brings empathy, intentionality and emotional sensitivity to her performances, approaching each character with a deep appreciation for the stories, identities and cultural contexts they represent.",
+    extra: "With a particular strength in interpreting homegrown and African stories, she is passionate about portraying characters with authenticity and depth, contributing to narratives that preserve cultural expression, explore human experiences and give meaningful representation to African voices.",
+    image: "/assets/manmak.jpg"
   }
 ];
 
 const LEADERSHIP = [
   {
-    name: "Mina Precy Macdonald",
+    name: "Precy Mina Macdonald",
     role: "Founder & Creative Director",
     bio: "A visionary leader with a decade of experience in Nollywood, guiding the agency's artistic direction and strategic growth. Her passion for authentic storytelling drives Altior's creative excellence.",
     image: "/assets/ceo.jpg"
@@ -152,10 +183,22 @@ const LEADERSHIP = [
     image: "/assets/cof.jpg"
   },
   {
-    name: "Lollipop Gideon",
+    name: "Blessing Olokpo",
     role: "Head of Operations",
-    bio: "Ensures seamless execution across complex productions and talent placements. Lollipop manages the heartbeat of Altior's daily rhythm with precision.",
+    bio: "Ensures seamless execution across complex productions and talent placements. Blessing manages the heartbeat of Altior's daily rhythm with precision.",
     image: "/assets/coo.jpg"
+  },
+  {
+    name: "Praise Chioma Ossai",
+    role: "Media Operations Lead",
+    bio: "Leads media operations across Altior's productions and campaigns.",
+    image: "/assets/praise.jpg"
+  },
+  {
+    name: "Pirbyen Fazing",
+    role: "Talent Manager",
+    bio: "Manages talent representation and day-to-day artist relationships.",
+    image: "/assets/pirbyen.jpg"
   }
 ];
 
@@ -186,13 +229,179 @@ const TESTIMONIALS = [
   }
 ];
 
+// --- Stage 1: shared primitives -------------------------------------------
+
+/** Corner crosshair markers that frame a section's grid. */
+const Crosshairs = ({ className = "" }: { className?: string }) => (
+  <div className={`pointer-events-none absolute inset-0 z-20 ${className}`} aria-hidden="true">
+    {[
+      "top-6 left-6 md:top-10 md:left-10",
+      "top-6 right-6 md:top-10 md:right-10",
+      "bottom-6 left-6 md:bottom-10 md:left-10",
+      "bottom-6 right-6 md:bottom-10 md:right-10",
+    ].map((pos) => (
+      <span key={pos} className={`absolute ${pos} text-brand-gold/40 text-xs leading-none select-none`}>+</span>
+    ))}
+  </div>
+);
+
+/** Two-ended label bar: eyebrow on the left, handle on the right, rule between. */
+const SectionLabel = ({ number, label }: { number?: string; label: string }) => (
+  <div className="flex items-center gap-4 mb-6 w-full">
+    {number && (
+      <span className="font-mono text-[10px] text-brand-gold tracking-[0.2em] shrink-0">[{number}]</span>
+    )}
+    <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-white/70 shrink-0">{label}</span>
+    <div className="h-[1px] flex-1 bg-white/10" />
+    <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/30 shrink-0">@altiorcreatives</span>
+  </div>
+);
+
+/**
+ * Word-by-word scroll-linked reveal. Each word interpolates from dim to solid
+ * across its own slice of the container's scroll progress.
+ */
+const RevealWord = ({ children, progress, range }: { children: string; progress: MotionValue<number>; range: [number, number] }) => {
+  const opacity = useTransform(progress, range, [0.15, 1]);
+  return (
+    <motion.span style={{ opacity }} className="inline-block mr-[0.28em]">
+      {children}
+    </motion.span>
+  );
+};
+
+const ScrollReveal = ({ text, className = "" }: { text: string; className?: string }) => {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 0.9", "start 0.3"],
+  });
+  const words = text.split(" ");
+  return (
+    <p ref={ref} className={className}>
+      {words.map((word, i) => {
+        const start = i / words.length;
+        const end = (i + 1) / words.length;
+        return (
+          <RevealWord key={i} progress={scrollYProgress} range={[start, end]}>
+            {word}
+          </RevealWord>
+        );
+      })}
+    </p>
+  );
+};
+
+/** A labelled record row: mono label over (or beside) its value, divider above. */
+const SpecRow = ({ label, value, inline = false }: { label: string; value: string; inline?: boolean }) => (
+  <div className={`border-t border-white/10 py-3 ${inline ? "flex items-baseline justify-between gap-6" : "flex flex-col gap-1.5"}`}>
+    <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-white/35 shrink-0">{label}</span>
+    <span className={`text-white/85 ${inline ? "font-mono text-[10px] uppercase tracking-[0.15em] text-right" : "text-sm"}`}>{value}</span>
+  </div>
+);
+
+/**
+ * Optional hero video layer. The generated backdrop paints instantly
+ * underneath; this fades in only once the clip can actually play, and is
+ * skipped entirely on small screens and for reduced-motion users so mobile
+ * data is never spent on it.
+ */
+const HeroVideo = () => {
+  const [allowed, setAllowed] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const wide = window.matchMedia("(min-width: 768px)");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const evaluate = () => setAllowed(wide.matches && !calm.matches);
+    evaluate();
+    wide.addEventListener("change", evaluate);
+    calm.addEventListener("change", evaluate);
+    return () => {
+      wide.removeEventListener("change", evaluate);
+      calm.removeEventListener("change", evaluate);
+    };
+  }, []);
+
+  if (!allowed) return null;
+
+  return (
+    <motion.video
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      onCanPlay={() => setReady(true)}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: ready ? 0.55 : 0 }}
+      transition={{ duration: 1.2, ease: "easeOut" }}
+      className="absolute inset-0 w-full h-full object-cover"
+      aria-hidden="true"
+    >
+      <source src="/assets/hero.webm" type="video/webm" />
+      <source src="/assets/hero.mp4" type="video/mp4" />
+    </motion.video>
+  );
+};
+
+/**
+ * Code-generated hero backdrop: drifting gold light fields, a faint
+ * engineering grid and film grain. Light is weighted to the upper right so
+ * the lower left stays black for the wordmark.
+ */
+const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
+  <div className="absolute inset-0 z-0 overflow-hidden bg-brand-black" aria-hidden="true">
+    <motion.div
+      style={{ x: mx * 2.5, y: my * 2.5 }}
+      animate={{ opacity: [0.55, 0.8, 0.55], scale: [1, 1.12, 1] }}
+      transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute -top-[30%] -right-[15%] w-[75%] h-[95%] rounded-full bg-brand-gold/45 blur-[140px]"
+    />
+    <motion.div
+      style={{ x: mx * -3.5, y: my * -2 }}
+      animate={{ opacity: [0.35, 0.6, 0.35], scale: [1.1, 1, 1.1] }}
+      transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute top-[5%] right-[18%] w-[45%] h-[55%] rounded-full bg-amber-400/35 blur-[120px]"
+    />
+    <motion.div
+      style={{ x: mx * 1.5, y: my * -1.5 }}
+      animate={{ opacity: [0.18, 0.32, 0.18] }}
+      transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute -bottom-[25%] -left-[10%] w-[55%] h-[60%] rounded-full bg-white/[0.09] blur-[160px]"
+    />
+
+    <HeroVideo />
+
+    {/* engineering grid */}
+    <div
+      className="absolute inset-0 opacity-[0.09]"
+      style={{
+        backgroundImage:
+          "linear-gradient(to right, #D4AF37 1px, transparent 1px), linear-gradient(to bottom, #D4AF37 1px, transparent 1px)",
+        backgroundSize: "96px 96px",
+      }}
+    />
+
+    {/* film grain */}
+    <svg className="absolute inset-0 w-full h-full opacity-[0.22] mix-blend-overlay">
+      <filter id="heroGrain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#heroGrain)" />
+    </svg>
+
+    {/* keep the wordmark zone black */}
+    <div className="absolute inset-0 bg-[radial-gradient(115%_85%_at_78%_12%,transparent_0%,rgba(8,8,8,0.25)_45%,rgba(8,8,8,0.82)_100%)]" />
+    <div className="absolute inset-0 bg-gradient-to-tr from-brand-black via-brand-black/25 to-transparent" />
+  </div>
+);
+
 const SectionHeader = ({ title, subtitle, number }: { title: string, subtitle?: string, number?: string }) => (
   <div className="mb-20">
-    <div className="flex items-center gap-4 mb-4">
-      {number && <span className="font-display text-brand-gold text-lg tracking-widest">{number}</span>}
-      <div className="h-[1px] w-12 bg-brand-gold/30" />
-      {subtitle && <span className="uppercase tracking-[0.3em] text-xs text-white/50">{subtitle}</span>}
-    </div>
+    <SectionLabel number={number} label={subtitle || ""} />
     <h2 className="text-5xl md:text-7xl font-display font-bold leading-tight uppercase tracking-tight">
       {title}
     </h2>
@@ -276,7 +485,7 @@ const TestimonialSlider = ({ testimonials }: { testimonials: typeof TESTIMONIALS
       scale: 1,
       transition: {
         duration: 0.6,
-        ease: [0.22, 1, 0.36, 1]
+        ease: [0.22, 1, 0.36, 1] as const
       }
     },
     exit: (direction: number) => ({
@@ -536,168 +745,121 @@ export default function App() {
 
       {/* Hero Section */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        <motion.div
-          style={{
-            opacity: heroOpacity,
-            scale: heroScale,
-            x: mousePosition.x * -1.5,
-            y: mousePosition.y * -1.5
-          }}
-          className="absolute inset-0 z-0"
-        >
-          <img
-            src="/assets/hero-bg.jpg"
-            alt="Hero Background"
-            className="w-full h-full object-cover brightness-[0.3] contrast-[1.2] scale-110"
-            referrerPolicy="no-referrer"
-          />
+        <motion.div style={{ opacity: heroOpacity, scale: heroScale }} className="absolute inset-0 z-0">
+          <HeroBackdrop mx={mousePosition.x} my={mousePosition.y} />
         </motion.div>
 
-        {/* Animated Background Gradients */}
-        <div className="absolute inset-0 pointer-events-none">
-          <motion.div
-            style={{
-              x: mousePosition.x * 3,
-              y: mousePosition.y * 3
-            }}
-            animate={{
-              opacity: [0.1, 0.2, 0.1],
-              scale: [1, 1.2, 1]
-            }}
-            transition={{ duration: 10, repeat: Infinity }}
-            className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-brand-gold/20 blur-[150px] rounded-full"
-          />
-          <motion.div
-            style={{
-              x: mousePosition.x * -4,
-              y: mousePosition.y * -4
-            }}
-            animate={{
-              opacity: [0.1, 0.15, 0.1],
-              scale: [1.2, 1, 1.2]
-            }}
-            transition={{ duration: 8, repeat: Infinity }}
-            className="absolute -bottom-[20%] -right-[10%] w-[50%] h-[50%] bg-white/5 blur-[120px] rounded-full"
-          />
-        </div>
+        <Crosshairs />
 
-        <div className="relative z-10 container mx-auto px-6 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex items-center justify-center gap-4 mb-8"
-          >
-            <div className="h-[1px] w-8 bg-brand-gold/50" />
-            <span className="text-brand-gold text-[10px] md:text-[11px] uppercase tracking-[0.5em] font-black">
-              Altior Creatives & Entertainment
-            </span>
-            <div className="h-[1px] w-8 bg-brand-gold/50" />
-          </motion.div>
+        {/* Hero content: statement top-left, wordmark anchored to the bottom edge */}
+        <div className="relative z-10 h-full container mx-auto px-6 md:px-12 flex flex-col justify-between pt-32 pb-12 md:pt-40 md:pb-16">
 
-          <div className="overflow-hidden mb-12">
-            <motion.h1
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.4 }}
-              className="text-6xl md:text-[11rem] font-display font-black leading-[0.8] uppercase tracking-tighter text-white"
+          {/* Upper block */}
+          <div className="max-w-xl">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="flex items-center gap-4 mb-8"
             >
-              <div className="flex flex-wrap justify-center gap-x-8">
-                {titleText.split(" ").map((word, i) => (
-                  <motion.span
-                    key={i}
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 + i * 0.1, duration: 0.8 }}
-                    className={word.includes(".") ? "text-stroke" : ""}
-                  >
-                    {word}
-                  </motion.span>
-                ))}
-              </div>
-            </motion.h1>
-          </div>
+              <div className="h-[1px] w-8 bg-brand-gold/50" />
+              <span className="font-mono text-brand-gold text-[10px] uppercase tracking-[0.35em]">
+                Altior Creatives &amp; Entertainment
+              </span>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1 }}
-            className="max-w-2xl mx-auto mb-16"
-          >
             <motion.p
-              className="text-white/50 text-lg md:text-xl font-light leading-relaxed tracking-wide"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1, delay: 0.6 }}
+              className="text-white/70 text-base md:text-lg font-light leading-relaxed mb-10"
             >
               {tagline.split(" ").map((word, i) => (
                 <motion.span
                   key={i}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 1.2 + i * 0.05 }}
+                  transition={{ delay: 0.8 + i * 0.03 }}
                   className="inline-block mr-1.5"
                 >
                   {word}
                 </motion.span>
               ))}
             </motion.p>
-          </motion.div>
 
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 1.4 }}
+              className="flex flex-col sm:flex-row sm:items-center gap-6"
+            >
+              <motion.button
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => analytics.trackEvent('hero_cta_click', { button: 'journey' })}
+                className="group relative px-9 py-4 bg-brand-gold text-black font-mono uppercase tracking-[0.2em] text-[10px] font-bold flex items-center justify-center gap-4 overflow-hidden"
+              >
+                <span className="relative z-10">Start Your Journey</span>
+                <ArrowRight className="w-4 h-4 relative z-10 group-hover:translate-x-2 transition-transform" />
+                <div className="absolute inset-0 bg-white scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
+              </motion.button>
+
+              <motion.button
+                whileHover={{ x: 4 }}
+                onClick={() => analytics.trackEvent('hero_cta_click', { button: 'watch_reel' })}
+                className="flex items-center gap-3 text-white/50 hover:text-brand-gold font-mono text-[10px] uppercase tracking-[0.2em] transition-colors"
+              >
+                Watch Reel <Video size={14} />
+              </motion.button>
+            </motion.div>
+          </div>
+
+          {/* Bottom group: oversized statement + discipline list, anchored with the meta row */}
+          <div className="w-full">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-10">
+            <h1 className="font-display font-black leading-[0.82] uppercase tracking-tighter text-white min-w-0 text-[clamp(2.75rem,8.6vw,8.5rem)]">
+              {titleText.split(" ").map((word, i) => (
+                <span key={i} className="block overflow-hidden">
+                  <motion.span
+                    initial={{ y: "110%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.4 + i * 0.12 }}
+                    className={`block ${word.includes(".") ? "text-stroke" : ""}`}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
+            </h1>
+
+            <motion.ul
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1, delay: 1.6 }}
+              className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em] text-white/50 space-y-2 md:text-right shrink-0 md:w-56 md:pb-5"
+            >
+              {SERVICES.map((service) => (
+                <li key={service.title} className="hover:text-brand-gold transition-colors">
+                  {service.title}
+                </li>
+              ))}
+            </motion.ul>
+          </div>
+
+          {/* Meta row */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 2.2 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 2 }}
+            className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.3em] text-white/25 mt-8 pt-5 border-t border-white/10"
           >
-            <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => analytics.trackEvent('hero_cta_click', { button: 'journey' })}
-              className="group relative px-10 py-5 bg-brand-gold text-black uppercase tracking-[0.2em] text-[11px] font-black flex items-center gap-4 overflow-hidden"
-            >
-              <span className="relative z-10">Start Your Journey</span>
-              <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-2 transition-transform" />
-              <div className="absolute inset-0 bg-white scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => analytics.trackEvent('hero_cta_click', { button: 'watch_reel' })}
-              className="flex items-center gap-4 text-white/50 hover:text-brand-gold text-[11px] uppercase tracking-[0.2em] font-black transition-colors"
-            >
-              Watch Reel <Video size={16} />
-            </motion.button>
+            <span>&copy;2026</span>
+            <span className="hidden sm:block">Abuja &middot; Nigeria</span>
+            <span>Scroll</span>
           </motion.div>
+          </div>
         </div>
 
-        {/* Scroll Indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2, duration: 1 }}
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-6 text-white/30"
-        >
-          <motion.span
-            animate={{ opacity: [0.3, 0.6, 0.3] }}
-            transition={{ duration: 3, repeat: Infinity }}
-            className="text-[9px] uppercase tracking-[0.6em] font-semibold"
-          >
-            Scroll
-          </motion.span>
-          <div className="relative h-20 w-[1px] bg-white/5 overflow-hidden">
-            <motion.div
-              animate={{
-                y: [-80, 80],
-                opacity: [0, 1, 0]
-              }}
-              transition={{
-                duration: 2.5,
-                repeat: Infinity,
-                ease: "circIn"
-              }}
-              className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-transparent via-brand-gold/80 to-transparent"
-            />
-          </div>
-        </motion.div>
       </section>
 
       {/* About Section */}
@@ -715,9 +877,10 @@ export default function App() {
                 subtitle="About Us"
                 title="Creators at the Core."
               />
-              <p className="text-xl md:text-2xl text-white/80 leading-relaxed font-light mb-8 italic">
-                "We are a forward-thinking creative agency and talent management company dedicated to delivering high-impact visual and brand experiences."
-              </p>
+              <ScrollReveal
+                text="We are a forward-thinking creative agency and talent management company dedicated to delivering high-impact visual and brand experiences."
+                className="text-xl md:text-3xl text-white leading-[1.45] font-light mb-8"
+              />
               <p className="text-white/50 leading-relaxed mb-12 max-w-lg">
                 Operating at the intersection of creativity and strategy, we provide end-to-end solutions across talent representation, advertising production, and brand storytelling.
               </p>
@@ -760,6 +923,7 @@ export default function App() {
 
       {/* Talents Section */}
       <section id="talents" className="py-32 px-6 md:px-12 relative overflow-hidden bg-brand-black">
+        <Crosshairs />
         <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -774,7 +938,7 @@ export default function App() {
             />
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-12 lg:gap-24">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12">
             {TALENTS.map((talent, idx) => (
               <motion.div
                 key={talent.name}
@@ -793,6 +957,11 @@ export default function App() {
                   analytics.trackEvent('talent_card_click', { talent: talent.name, expanded: newState !== null });
                 }}
               >
+                <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.3em] text-white/30 pb-3 border-b border-white/10">
+                  <span className="text-brand-gold">[{String(idx + 1).padStart(2, "0")}]</span>
+                  <span>Altior Roster</span>
+                </div>
+
                 <div className="relative aspect-[3/4] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl">
                   <motion.img
                     initial={{ scale: 1.2 }}
@@ -809,13 +978,14 @@ export default function App() {
                       whileInView={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.5 + idx * 0.1 }}
                     >
-                      <h3 className="text-3xl font-display font-black uppercase tracking-tight text-white mb-2">{talent.name}</h3>
-                      <p className="text-brand-gold text-xs uppercase tracking-widest font-bold">{talent.role}</p>
+                      <h3 className="text-3xl font-display font-black uppercase tracking-tight text-white">{talent.name}</h3>
                     </motion.div>
                   </div>
                 </div>
 
                 <div className="space-y-6">
+                  <SpecRow label="Discipline" value={talent.role} />
+
                   <motion.p
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
@@ -825,18 +995,20 @@ export default function App() {
                     {talent.bio}
                   </motion.p>
 
-                  <motion.div
-                    initial={false}
-                    animate={{ height: expandedTalent === idx ? 'auto' : 0, opacity: expandedTalent === idx ? 1 : 0 }}
-                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="pt-4 pb-6 space-y-4 border-t border-white/5">
-                      <p className="text-white/60 text-sm leading-relaxed">
-                        {talent.careerDetails}
-                      </p>
-                    </div>
-                  </motion.div>
+                  {talent.careerDetails && (
+                    <motion.div
+                      initial={false}
+                      animate={{ height: expandedTalent === idx ? 'auto' : 0, opacity: expandedTalent === idx ? 1 : 0 }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-4 pb-6 space-y-4 border-t border-white/5">
+                        <p className="text-white/60 text-sm leading-relaxed">
+                          {talent.careerDetails}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
 
                   <motion.p
                     initial={{ opacity: 0, x: -10 }}
@@ -862,13 +1034,15 @@ export default function App() {
                       View Full Portfolio <ArrowRight size={14} />
                     </motion.button>
 
-                    <div className="flex items-center gap-2 text-white/30 text-[10px] uppercase tracking-widest font-bold">
-                      {expandedTalent === idx ? (
-                        <>Collapse <ChevronUp size={14} /></>
-                      ) : (
-                        <>Read Biography <ChevronDown size={14} /></>
-                      )}
-                    </div>
+                    {talent.careerDetails && (
+                      <div className="flex items-center gap-2 text-white/30 text-[10px] uppercase tracking-widest font-bold">
+                        {expandedTalent === idx ? (
+                          <>Collapse <ChevronUp size={14} /></>
+                        ) : (
+                          <>Read Biography <ChevronDown size={14} /></>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </motion.div>
@@ -994,7 +1168,7 @@ export default function App() {
             title="The Visionaries."
           />
 
-          <div className="grid md:grid-cols-3 gap-12">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
             {LEADERSHIP.map((leader, idx) => (
               <motion.div
                 key={leader.name}
@@ -1078,7 +1252,8 @@ export default function App() {
       </section>
 
       {/* Journal Section */}
-      <section id="journal" className="py-32 px-6 md:px-12 bg-brand-black overflow-hidden">
+      <section id="journal" className="relative py-32 px-6 md:px-12 bg-brand-black overflow-hidden">
+        <Crosshairs />
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
             <SectionHeader
@@ -1094,7 +1269,7 @@ export default function App() {
             </motion.button>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 items-stretch">
             {JOURNAL_POSTS.map((post, idx) => (
               <motion.article
                 key={post.id}
@@ -1103,7 +1278,7 @@ export default function App() {
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.1 }}
                 onClick={() => setSelectedPost(post)}
-                className="group cursor-pointer"
+                className="group cursor-pointer h-full flex flex-col"
               >
                 <div className="relative aspect-[16/10] overflow-hidden mb-8">
                   <div className="absolute inset-0 bg-brand-gold/20 scale-105 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10" />
@@ -1112,17 +1287,12 @@ export default function App() {
                     alt={post.title}
                     className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-110"
                   />
-                  <div className="absolute top-4 left-4 z-20">
-                    <span className="px-3 py-1 bg-brand-black/80 backdrop-blur-md text-[8px] uppercase tracking-widest text-brand-gold font-bold border border-brand-gold/20">
-                      {post.category}
-                    </span>
-                  </div>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4 text-[9px] uppercase tracking-[0.2em] text-white/40">
+                <div className="space-y-4 flex-1 flex flex-col">
+                  <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.3em] text-white/30">
+                    <span className="text-brand-gold">[{String(idx + 1).padStart(2, "0")}]</span>
                     <span className="flex items-center gap-1.5"><Calendar size={10} /> {post.date}</span>
-                    <span className="flex items-center gap-1.5"><Clock size={10} /> {post.readTime}</span>
                   </div>
                   <h3 className="text-2xl font-display font-medium leading-tight group-hover:text-brand-gold transition-colors">
                     {post.title}
@@ -1130,7 +1300,12 @@ export default function App() {
                   <p className="text-white/40 text-sm leading-relaxed line-clamp-2">
                     {post.excerpt}
                   </p>
-                  <div className="pt-4 flex items-center gap-2 text-brand-gold font-black text-[9px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
+                  <div className="pt-2 mt-auto">
+                    <SpecRow label="Category" value={post.category} inline />
+                    <SpecRow label="Read Time" value={post.readTime} inline />
+                  </div>
+
+                  <div className="pt-2 flex items-center gap-2 text-brand-gold font-black text-[9px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
                     Read Story <ArrowRight size={12} />
                   </div>
                 </div>
