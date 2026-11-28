@@ -152,9 +152,9 @@ const LEADERSHIP = [
     image: "/assets/cof.jpg"
   },
   {
-    name: "Lollipop Gideon",
+    name: "Blessing Olokpo",
     role: "Head of Operations",
-    bio: "Ensures seamless execution across complex productions and talent placements. Lollipop manages the heartbeat of Altior's daily rhythm with precision.",
+    bio: "Ensures seamless execution across complex productions and talent placements. Blessing manages the heartbeat of Altior's daily rhythm with precision.",
     image: "/assets/coo.jpg"
   }
 ];
