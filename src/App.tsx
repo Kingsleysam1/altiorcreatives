@@ -84,14 +84,6 @@ const JOURNAL_POSTS = [
   }
 ];
 
-/** Which mailbox each enquiry type is forwarded to. */
-const INQUIRY_ROUTING: Record<string, string> = {
-  "Talent Management": "bookings@altiorcreatives.com",
-  "Creative / Advertising": "info@altiorcreatives.com",
-  "Production Services": "info@altiorcreatives.com",
-  "Partnership": "partnerships@altiorcreatives.com",
-  "General Inquiry": "info@altiorcreatives.com",
-};
 const CONTACT_EMAILS = [
   { label: "Talent & Bookings", address: "bookings@altiorcreatives.com" },
   { label: "General Enquiries", address: "info@altiorcreatives.com" },
@@ -629,8 +621,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: '77abad32-cd80-460a-983d-e2d4858f9ef1',
-          to: INQUIRY_ROUTING[formData.interest] || 'info@altiorcreatives.com',
-          subject: `New Inquiry: ${formData.interest} from ${formData.name}`,
+            subject: `[${formData.interest}] New enquiry from ${formData.name}`,
           name: formData.name,
           email: formData.email,
           interest: formData.interest,
@@ -1475,7 +1466,7 @@ export default function App() {
                     <svg className="w-8 h-8 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                   </div>
                   <p className="text-white font-display font-bold uppercase tracking-widest mb-2">Message Sent!</p>
-                  <p className="text-white/40 text-xs">We'll be in touch from <span className="text-brand-gold">{INQUIRY_ROUTING[formData.interest] || "info@altiorcreatives.com"}</span></p>
+                  <p className="text-white/40 text-xs">We'll be in touch shortly.</p>
                   <button onClick={() => setFormStatus('idle')} className="mt-8 text-[10px] uppercase tracking-widest text-white/30 hover:text-brand-gold transition-colors">Send Another</button>
                 </motion.div>
               ) : (
