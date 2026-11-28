@@ -140,7 +140,7 @@ const TALENTS = [
 
 const LEADERSHIP = [
   {
-    name: "Mina Precy Macdonald",
+    name: "Precy Mina Macdonald",
     role: "Founder & Creative Director",
     bio: "A visionary leader with a decade of experience in Nollywood, guiding the agency's artistic direction and strategic growth. Her passion for authentic storytelling drives Altior's creative excellence.",
     image: "/assets/ceo.jpg"
