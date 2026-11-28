@@ -203,16 +203,21 @@ const Crosshairs = ({ className = "" }: { className?: string }) => (
 );
 
 /** Two-ended label bar: eyebrow on the left, handle on the right, rule between. */
-const SectionLabel = ({ number, label }: { number?: string; label: string }) => (
-  <div className="flex items-center gap-4 mb-6 w-full">
-    {number && (
-      <span className="font-mono text-[10px] text-brand-gold tracking-[0.2em] shrink-0">[{number}]</span>
-    )}
-    <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-white/70 shrink-0">{label}</span>
-    <div className="h-[1px] flex-1 bg-white/10" />
-    <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/30 shrink-0">@altiorcreatives</span>
-  </div>
-);
+type Theme = "dark" | "light";
+
+const SectionLabel = ({ number, label, theme = "dark" }: { number?: string; label: string; theme?: Theme }) => {
+  const light = theme === "light";
+  return (
+    <div className="flex items-center gap-4 mb-6 w-full">
+      {number && (
+        <span className={`font-mono text-[10px] tracking-[0.2em] shrink-0 ${light ? "text-brand-bronze" : "text-brand-gold"}`}>[{number}]</span>
+      )}
+      <span className={`font-mono text-[10px] uppercase tracking-[0.35em] shrink-0 ${light ? "text-black/70" : "text-white/70"}`}>{label}</span>
+      <div className={`h-[1px] flex-1 ${light ? "bg-black/15" : "bg-white/10"}`} />
+      <span className={`font-mono text-[10px] uppercase tracking-[0.25em] shrink-0 ${light ? "text-black/35" : "text-white/30"}`}>@altiorcreatives</span>
+    </div>
+  );
+};
 
 /**
  * Word-by-word scroll-linked reveal. Each word interpolates from dim to solid
@@ -356,10 +361,10 @@ const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
   </div>
 );
 
-const SectionHeader = ({ title, subtitle, number }: { title: string, subtitle?: string, number?: string }) => (
+const SectionHeader = ({ title, subtitle, number, theme = "dark" }: { title: string, subtitle?: string, number?: string, theme?: Theme }) => (
   <div className="mb-20">
-    <SectionLabel number={number} label={subtitle || ""} />
-    <h2 className="text-5xl md:text-7xl font-display font-bold leading-tight uppercase tracking-tight">
+    <SectionLabel number={number} label={subtitle || ""} theme={theme} />
+    <h2 className={`text-5xl md:text-7xl font-display font-bold leading-tight uppercase tracking-tight ${theme === "light" ? "text-brand-black" : ""}`}>
       {title}
     </h2>
   </div>
@@ -639,7 +644,13 @@ export default function App() {
     <div ref={containerRef} className="relative bg-brand-black min-h-screen selection:bg-brand-gold selection:text-black font-sans overflow-x-hidden">
 
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 px-6 py-8 md:px-12 flex justify-between items-center bg-gradient-to-b from-brand-black/80 to-transparent backdrop-blur-sm pointer-events-none">
+      <nav
+        className={`fixed top-0 w-full z-50 px-6 md:px-12 flex justify-between items-center pointer-events-none transition-all duration-500 ${
+          showStickyNav
+            ? "py-5 bg-brand-black/90 backdrop-blur-xl border-b border-white/10"
+            : "py-8 bg-gradient-to-b from-brand-black/80 to-transparent backdrop-blur-sm"
+        }`}
+      >
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -1005,12 +1016,13 @@ export default function App() {
       </section>
 
       {/* Services Grid */}
-      <section id="services" className="py-32 px-6 md:px-12 bg-brand-gray/30">
+      <section id="services" className="py-32 px-6 md:px-12 bg-brand-bone text-brand-black">
         <div className="container mx-auto">
           <SectionHeader
             number="03"
             subtitle="Our Services"
             title="Comprehensive Solutions."
+            theme="light"
           />
 
           <div className="grid lg:grid-cols-3 gap-8">
@@ -1021,40 +1033,40 @@ export default function App() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.2, duration: 0.8 }}
-                className="group relative bg-brand-black border border-white/5 hover:border-brand-gold/30 transition-all duration-500 overflow-hidden"
+                className="group relative bg-white border border-black/10 hover:border-brand-bronze/50 transition-all duration-500 overflow-hidden"
               >
                 <div className="h-64 overflow-hidden relative">
                   <img
                     src={service.image}
                     alt={service.title}
-                    className="w-full h-full object-cover brightness-50 group-hover:scale-110 transition-transform duration-700"
+                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700"
                     referrerPolicy="no-referrer"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-black to-transparent" />
-                  <div className="absolute top-6 left-6 p-4 bg-brand-gold text-black rounded-sm shadow-xl transform -rotate-12 group-hover:rotate-3 group-hover:scale-110 transition-transform duration-500 ease-out">
+                  <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent" />
+                  <div className="absolute top-6 left-6 p-4 bg-brand-black text-brand-gold rounded-sm shadow-xl transform -rotate-12 group-hover:rotate-3 group-hover:scale-110 transition-transform duration-500 ease-out">
                     {service.icon}
                   </div>
                 </div>
 
                 <div className="p-8">
-                  <h3 className="text-2xl font-display font-bold mb-4 uppercase tracking-tight group-hover:text-brand-gold transition-colors">{service.title}</h3>
-                  <p className="text-white/40 mb-6 text-sm leading-relaxed">{service.description}</p>
+                  <h3 className="text-2xl font-display font-bold mb-4 uppercase tracking-tight text-brand-black group-hover:text-brand-bronze transition-colors">{service.title}</h3>
+                  <p className="text-black/55 mb-6 text-sm leading-relaxed">{service.description}</p>
 
                   <div className="space-y-3">
                     {service.tasks.map((task, tidx) => (
                       <div
                         key={tidx}
-                        className="flex items-center gap-3 text-[10px] uppercase tracking-widest text-white/60 cursor-pointer hover:text-brand-gold transition-colors"
+                        className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-black/60 cursor-pointer hover:text-brand-bronze transition-colors"
                         onClick={() => analytics.trackEvent('service_task_click', { service: service.title, task })}
                       >
-                        <div className="w-1.5 h-1.5 bg-brand-gold rounded-full" />
+                        <div className="w-1.5 h-1.5 bg-brand-bronze rounded-full" />
                         {task}
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="absolute bottom-0 left-0 w-full h-1 bg-brand-gold transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
+                <div className="absolute bottom-0 left-0 w-full h-1 bg-brand-bronze transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
               </motion.div>
             ))}
           </div>

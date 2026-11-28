@@ -10,6 +10,8 @@
   --color-brand-gold: #D4AF37;
   --color-brand-black: #080808;
   --color-brand-gray: #1A1A1A;
+  --color-brand-bone: #F2EEE4;
+  --color-brand-bronze: #8A6B1C;
 }
 
 @layer base {
