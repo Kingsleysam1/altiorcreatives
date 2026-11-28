@@ -151,6 +151,14 @@ const TALENTS: Talent[] = [
     bio: "A vibrant and versatile young actor with the presence, intelligence and adaptability to inhabit a wide range of characters. He brings a natural youthful energy to the screen, while possessing the emotional depth and discipline to take on more layered roles.",
     extra: "Beyond performance, he brings an intelligent and adventurous approach to his craft, willing to explore different genres, character types and creative worlds. His combination of presence, energy and versatility makes him suited not only for film and television, but also for commercial campaigns and brand work seeking a youthful, memorable face.",
     image: "/assets/victor.jpg"
+  },
+  {
+    name: "Adriyell",
+    role: "Music Producer & Hip-Hop Artist",
+    bio: "An independent music producer and hip-hop artist exploring the intersection of Western hip-hop influences and contemporary Nigerian musical identity.",
+    extra: "He is also an exciting music composer for film and television.",
+    careerDetails: "Describing his sound as \u201cAjebo Hip-Hop,\u201d he brings a distinct perspective to the genre, blending global hip-hop sensibilities with a Nigerian approach to sound, expression and culture. As both a producer and recording artist, he approaches music from the creative process behind the sound to the finished work itself.",
+    image: "/assets/adriyell.jpg"
   }
 ];
 
@@ -923,7 +931,7 @@ export default function App() {
             />
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-14">
+          <div className="grid md:grid-cols-2 gap-12 lg:gap-16">
             {TALENTS.map((talent, idx) => (
               <motion.div
                 key={talent.name}
