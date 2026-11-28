@@ -119,7 +119,16 @@ const VALUES = [
   { rank: '05', title: 'Impact', desc: 'Meaningful and lasting impressions through our work.', icon: <Target /> }
 ];
 
-const TALENTS = [
+type Talent = {
+  name: string;
+  role: string;
+  bio: string;
+  extra: string;
+  careerDetails?: string;
+  image: string;
+};
+
+const TALENTS: Talent[] = [
   {
     name: "Stephnora Boniface",
     role: "Seasoned Actress & Creative Leader",
@@ -964,18 +973,20 @@ export default function App() {
                     {talent.bio}
                   </motion.p>
 
-                  <motion.div
-                    initial={false}
-                    animate={{ height: expandedTalent === idx ? 'auto' : 0, opacity: expandedTalent === idx ? 1 : 0 }}
-                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="pt-4 pb-6 space-y-4 border-t border-white/5">
-                      <p className="text-white/60 text-sm leading-relaxed">
-                        {talent.careerDetails}
-                      </p>
-                    </div>
-                  </motion.div>
+                  {talent.careerDetails && (
+                    <motion.div
+                      initial={false}
+                      animate={{ height: expandedTalent === idx ? 'auto' : 0, opacity: expandedTalent === idx ? 1 : 0 }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-4 pb-6 space-y-4 border-t border-white/5">
+                        <p className="text-white/60 text-sm leading-relaxed">
+                          {talent.careerDetails}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
 
                   <motion.p
                     initial={{ opacity: 0, x: -10 }}
@@ -1001,13 +1012,15 @@ export default function App() {
                       View Full Portfolio <ArrowRight size={14} />
                     </motion.button>
 
-                    <div className="flex items-center gap-2 text-white/30 text-[10px] uppercase tracking-widest font-bold">
-                      {expandedTalent === idx ? (
-                        <>Collapse <ChevronUp size={14} /></>
-                      ) : (
-                        <>Read Biography <ChevronDown size={14} /></>
-                      )}
-                    </div>
+                    {talent.careerDetails && (
+                      <div className="flex items-center gap-2 text-white/30 text-[10px] uppercase tracking-widest font-bold">
+                        {expandedTalent === idx ? (
+                          <>Collapse <ChevronUp size={14} /></>
+                        ) : (
+                          <>Read Biography <ChevronDown size={14} /></>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </motion.div>
