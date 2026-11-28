@@ -159,6 +159,13 @@ const TALENTS: Talent[] = [
     extra: "He is also an exciting music composer for film and television.",
     careerDetails: "Describing his sound as \u201cAjebo Hip-Hop,\u201d he brings a distinct perspective to the genre, blending global hip-hop sensibilities with a Nigerian approach to sound, expression and culture. As both a producer and recording artist, he approaches music from the creative process behind the sound to the finished work itself.",
     image: "/assets/adriyell.jpg"
+  },
+  {
+    name: "Manmak Napdam",
+    role: "Emerging Versatile Actress",
+    bio: "Manmak is an emerging versatile actress with a strong affinity for indigenous storytelling and narratives rooted in African culture and lived experiences. She brings empathy, intentionality and emotional sensitivity to her performances, approaching each character with a deep appreciation for the stories, identities and cultural contexts they represent.",
+    extra: "With a particular strength in interpreting homegrown and African stories, she is passionate about portraying characters with authenticity and depth, contributing to narratives that preserve cultural expression, explore human experiences and give meaningful representation to African voices.",
+    image: "/assets/manmak.jpg"
   }
 ];
 
@@ -931,7 +938,7 @@ export default function App() {
             />
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-12 lg:gap-16">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12">
             {TALENTS.map((talent, idx) => (
               <motion.div
                 key={talent.name}
