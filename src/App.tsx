@@ -257,6 +257,57 @@ const SpecRow = ({ label, value, inline = false }: { label: string; value: strin
   </div>
 );
 
+/**
+ * Code-generated hero backdrop: drifting gold light fields, a faint
+ * engineering grid and film grain. Light is weighted to the upper right so
+ * the lower left stays black for the wordmark.
+ */
+const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
+  <div className="absolute inset-0 z-0 overflow-hidden bg-brand-black" aria-hidden="true">
+    <motion.div
+      style={{ x: mx * 2.5, y: my * 2.5 }}
+      animate={{ opacity: [0.55, 0.8, 0.55], scale: [1, 1.12, 1] }}
+      transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute -top-[30%] -right-[15%] w-[75%] h-[95%] rounded-full bg-brand-gold/45 blur-[140px]"
+    />
+    <motion.div
+      style={{ x: mx * -3.5, y: my * -2 }}
+      animate={{ opacity: [0.35, 0.6, 0.35], scale: [1.1, 1, 1.1] }}
+      transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute top-[5%] right-[18%] w-[45%] h-[55%] rounded-full bg-amber-400/35 blur-[120px]"
+    />
+    <motion.div
+      style={{ x: mx * 1.5, y: my * -1.5 }}
+      animate={{ opacity: [0.18, 0.32, 0.18] }}
+      transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute -bottom-[25%] -left-[10%] w-[55%] h-[60%] rounded-full bg-white/[0.09] blur-[160px]"
+    />
+
+    {/* engineering grid */}
+    <div
+      className="absolute inset-0 opacity-[0.09]"
+      style={{
+        backgroundImage:
+          "linear-gradient(to right, #D4AF37 1px, transparent 1px), linear-gradient(to bottom, #D4AF37 1px, transparent 1px)",
+        backgroundSize: "96px 96px",
+      }}
+    />
+
+    {/* film grain */}
+    <svg className="absolute inset-0 w-full h-full opacity-[0.22] mix-blend-overlay">
+      <filter id="heroGrain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#heroGrain)" />
+    </svg>
+
+    {/* keep the wordmark zone black */}
+    <div className="absolute inset-0 bg-[radial-gradient(115%_85%_at_78%_12%,transparent_0%,rgba(8,8,8,0.25)_45%,rgba(8,8,8,0.82)_100%)]" />
+    <div className="absolute inset-0 bg-gradient-to-tr from-brand-black via-brand-black/25 to-transparent" />
+  </div>
+);
+
 const SectionHeader = ({ title, subtitle, number }: { title: string, subtitle?: string, number?: string }) => (
   <div className="mb-20">
     <SectionLabel number={number} label={subtitle || ""} />
@@ -603,50 +654,9 @@ export default function App() {
 
       {/* Hero Section */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        <motion.div
-          style={{
-            opacity: heroOpacity,
-            scale: heroScale,
-            x: mousePosition.x * -1.5,
-            y: mousePosition.y * -1.5
-          }}
-          className="absolute inset-0 z-0"
-        >
-          <img
-            src="/assets/hero-bg.jpg"
-            alt="Hero Background"
-            className="w-full h-full object-cover brightness-[0.3] contrast-[1.2] scale-110"
-            referrerPolicy="no-referrer"
-          />
+        <motion.div style={{ opacity: heroOpacity, scale: heroScale }} className="absolute inset-0 z-0">
+          <HeroBackdrop mx={mousePosition.x} my={mousePosition.y} />
         </motion.div>
-
-        {/* Animated Background Gradients */}
-        <div className="absolute inset-0 pointer-events-none">
-          <motion.div
-            style={{
-              x: mousePosition.x * 3,
-              y: mousePosition.y * 3
-            }}
-            animate={{
-              opacity: [0.1, 0.2, 0.1],
-              scale: [1, 1.2, 1]
-            }}
-            transition={{ duration: 10, repeat: Infinity }}
-            className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-brand-gold/20 blur-[150px] rounded-full"
-          />
-          <motion.div
-            style={{
-              x: mousePosition.x * -4,
-              y: mousePosition.y * -4
-            }}
-            animate={{
-              opacity: [0.1, 0.15, 0.1],
-              scale: [1.2, 1, 1.2]
-            }}
-            transition={{ duration: 8, repeat: Infinity }}
-            className="absolute -bottom-[20%] -right-[10%] w-[50%] h-[50%] bg-white/5 blur-[120px] rounded-full"
-          />
-        </div>
 
         <Crosshairs />
 
