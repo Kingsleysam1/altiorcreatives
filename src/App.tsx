@@ -258,6 +258,52 @@ const SpecRow = ({ label, value, inline = false }: { label: string; value: strin
 );
 
 /**
+ * Optional hero video layer. The generated backdrop paints instantly
+ * underneath; this fades in only once the clip can actually play, and is
+ * skipped entirely on small screens and for reduced-motion users so mobile
+ * data is never spent on it.
+ */
+const HeroVideo = () => {
+  const [allowed, setAllowed] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const wide = window.matchMedia("(min-width: 768px)");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const evaluate = () => setAllowed(wide.matches && !calm.matches);
+    evaluate();
+    wide.addEventListener("change", evaluate);
+    calm.addEventListener("change", evaluate);
+    return () => {
+      wide.removeEventListener("change", evaluate);
+      calm.removeEventListener("change", evaluate);
+    };
+  }, []);
+
+  if (!allowed) return null;
+
+  return (
+    <motion.video
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      onCanPlay={() => setReady(true)}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: ready ? 0.55 : 0 }}
+      transition={{ duration: 1.2, ease: "easeOut" }}
+      className="absolute inset-0 w-full h-full object-cover"
+      aria-hidden="true"
+    >
+      <source src="/assets/hero.webm" type="video/webm" />
+      <source src="/assets/hero.mp4" type="video/mp4" />
+    </motion.video>
+  );
+};
+
+/**
  * Code-generated hero backdrop: drifting gold light fields, a faint
  * engineering grid and film grain. Light is weighted to the upper right so
  * the lower left stays black for the wordmark.
@@ -282,6 +328,8 @@ const HeroBackdrop = ({ mx, my }: { mx: number; my: number }) => (
       transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
       className="absolute -bottom-[25%] -left-[10%] w-[55%] h-[60%] rounded-full bg-white/[0.09] blur-[160px]"
     />
+
+    <HeroVideo />
 
     {/* engineering grid */}
     <div
