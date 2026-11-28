@@ -606,6 +606,7 @@ export default function App() {
   // Contact form state
   const [formData, setFormData] = useState({ name: '', email: '', interest: 'Talent Management', message: '' });
   const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [honeypot, setHoneypot] = useState('');
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -616,20 +617,24 @@ export default function App() {
     if (!formData.name || !formData.email) return;
     setFormStatus('loading');
     try {
-      const res = await fetch('https://api.web3forms.com/submit', {
+      const res = await fetch('https://formsubmit.co/ajax/info@altiorcreatives.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          access_key: '77abad32-cd80-460a-983d-e2d4858f9ef1',
-            subject: `[${formData.interest}] New enquiry from ${formData.name}`,
-          name: formData.name,
-          email: formData.email,
-          interest: formData.interest,
-          message: formData.message || '(no message provided)',
+          _subject: `[${formData.interest}] New enquiry from ${formData.name}`,
+          _replyto: formData.email,
+          _template: 'table',
+          _captcha: 'false',
+          _honey: honeypot,
+          Name: formData.name,
+          Email: formData.email,
+          Interest: formData.interest,
+          Message: formData.message || '(no message provided)',
         }),
       });
       const json = await res.json();
-      if (json.success) {
+      // FormSubmit returns success as the string "true"
+      if (json.success === true || json.success === 'true') {
         setFormStatus('success');
         setFormData({ name: '', email: '', interest: 'Talent Management', message: '' });
       } else {
@@ -1471,6 +1476,16 @@ export default function App() {
                 </motion.div>
               ) : (
                 <form onSubmit={handleFormSubmit} className="space-y-6">
+                  <input
+                    type="text"
+                    name="_honey"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    aria-hidden="true"
+                    className="hidden"
+                  />
                   <div>
                     <label className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/40 block mb-2">Full Name *</label>
                     <input
