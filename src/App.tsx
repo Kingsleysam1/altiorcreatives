@@ -21,7 +21,6 @@ import {
   Menu,
   X,
   Calendar,
-  Clock,
   ChevronRight,
   ChevronDown,
   ChevronUp,
@@ -249,6 +248,14 @@ const ScrollReveal = ({ text, className = "" }: { text: string; className?: stri
     </p>
   );
 };
+
+/** A labelled record row: mono label over (or beside) its value, divider above. */
+const SpecRow = ({ label, value, inline = false }: { label: string; value: string; inline?: boolean }) => (
+  <div className={`border-t border-white/10 py-3 ${inline ? "flex items-baseline justify-between gap-6" : "flex flex-col gap-1.5"}`}>
+    <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-white/35 shrink-0">{label}</span>
+    <span className={`text-white/85 ${inline ? "font-mono text-[10px] uppercase tracking-[0.15em] text-right" : "text-sm"}`}>{value}</span>
+  </div>
+);
 
 const SectionHeader = ({ title, subtitle, number }: { title: string, subtitle?: string, number?: string }) => (
   <div className="mb-20">
@@ -815,6 +822,7 @@ export default function App() {
 
       {/* Talents Section */}
       <section id="talents" className="py-32 px-6 md:px-12 relative overflow-hidden bg-brand-black">
+        <Crosshairs />
         <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -848,6 +856,11 @@ export default function App() {
                   analytics.trackEvent('talent_card_click', { talent: talent.name, expanded: newState !== null });
                 }}
               >
+                <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.3em] text-white/30 pb-3 border-b border-white/10">
+                  <span className="text-brand-gold">[{String(idx + 1).padStart(2, "0")}]</span>
+                  <span>Altior Roster</span>
+                </div>
+
                 <div className="relative aspect-[3/4] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl">
                   <motion.img
                     initial={{ scale: 1.2 }}
@@ -864,13 +877,14 @@ export default function App() {
                       whileInView={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.5 + idx * 0.1 }}
                     >
-                      <h3 className="text-3xl font-display font-black uppercase tracking-tight text-white mb-2">{talent.name}</h3>
-                      <p className="text-brand-gold text-xs uppercase tracking-widest font-bold">{talent.role}</p>
+                      <h3 className="text-3xl font-display font-black uppercase tracking-tight text-white">{talent.name}</h3>
                     </motion.div>
                   </div>
                 </div>
 
                 <div className="space-y-6">
+                  <SpecRow label="Discipline" value={talent.role} />
+
                   <motion.p
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
@@ -1133,7 +1147,8 @@ export default function App() {
       </section>
 
       {/* Journal Section */}
-      <section id="journal" className="py-32 px-6 md:px-12 bg-brand-black overflow-hidden">
+      <section id="journal" className="relative py-32 px-6 md:px-12 bg-brand-black overflow-hidden">
+        <Crosshairs />
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
             <SectionHeader
@@ -1149,7 +1164,7 @@ export default function App() {
             </motion.button>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 items-stretch">
             {JOURNAL_POSTS.map((post, idx) => (
               <motion.article
                 key={post.id}
@@ -1158,7 +1173,7 @@ export default function App() {
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.1 }}
                 onClick={() => setSelectedPost(post)}
-                className="group cursor-pointer"
+                className="group cursor-pointer h-full flex flex-col"
               >
                 <div className="relative aspect-[16/10] overflow-hidden mb-8">
                   <div className="absolute inset-0 bg-brand-gold/20 scale-105 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10" />
@@ -1167,17 +1182,12 @@ export default function App() {
                     alt={post.title}
                     className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-110"
                   />
-                  <div className="absolute top-4 left-4 z-20">
-                    <span className="px-3 py-1 bg-brand-black/80 backdrop-blur-md text-[8px] uppercase tracking-widest text-brand-gold font-bold border border-brand-gold/20">
-                      {post.category}
-                    </span>
-                  </div>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4 text-[9px] uppercase tracking-[0.2em] text-white/40">
+                <div className="space-y-4 flex-1 flex flex-col">
+                  <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.3em] text-white/30">
+                    <span className="text-brand-gold">[{String(idx + 1).padStart(2, "0")}]</span>
                     <span className="flex items-center gap-1.5"><Calendar size={10} /> {post.date}</span>
-                    <span className="flex items-center gap-1.5"><Clock size={10} /> {post.readTime}</span>
                   </div>
                   <h3 className="text-2xl font-display font-medium leading-tight group-hover:text-brand-gold transition-colors">
                     {post.title}
@@ -1185,7 +1195,12 @@ export default function App() {
                   <p className="text-white/40 text-sm leading-relaxed line-clamp-2">
                     {post.excerpt}
                   </p>
-                  <div className="pt-4 flex items-center gap-2 text-brand-gold font-black text-[9px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
+                  <div className="pt-2 mt-auto">
+                    <SpecRow label="Category" value={post.category} inline />
+                    <SpecRow label="Read Time" value={post.readTime} inline />
+                  </div>
+
+                  <div className="pt-2 flex items-center gap-2 text-brand-gold font-black text-[9px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
                     Read Story <ArrowRight size={12} />
                   </div>
                 </div>
