@@ -144,6 +144,13 @@ const TALENTS: Talent[] = [
     extra: "With a natural ability to adapt across roles, she continues to stand out as a bold and authentic voice in contemporary storytelling.",
     careerDetails: "Charisma's stage presence has captivated audiences across international film festivals. She is a dedicated advocate for Afro-centric narratives and has collaborated with global fashion houses to bridge the gap between cinema and high-fashion aesthetics. Her training in traditional African dance and contemporary theatre allows her to bring a unique physical language to her cinematic performances.",
     image: "/assets/char.jpg"
+  },
+  {
+    name: "Victor Pius",
+    role: "Vibrant & Versatile Young Actor",
+    bio: "A vibrant and versatile young actor with the presence, intelligence and adaptability to inhabit a wide range of characters. He brings a natural youthful energy to the screen, while possessing the emotional depth and discipline to take on more layered roles.",
+    extra: "Beyond performance, he brings an intelligent and adventurous approach to his craft, willing to explore different genres, character types and creative worlds. His combination of presence, energy and versatility makes him suited not only for film and television, but also for commercial campaigns and brand work seeking a youthful, memorable face.",
+    image: "/assets/victor.jpg"
   }
 ];
 
@@ -916,7 +923,7 @@ export default function App() {
             />
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-12 lg:gap-24">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-14">
             {TALENTS.map((talent, idx) => (
               <motion.div
                 key={talent.name}
